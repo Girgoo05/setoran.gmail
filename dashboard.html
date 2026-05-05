@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SetoranGmail - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <style>
+        :root {
+            --primary: #A855F7;
+            --secondary: #F472B6;
+            --bg: #FDF4FF;
+            --card: #FFFFFF;
+            --text: #2D1B4E;
+            --muted: #9C88C0;
+            --success: #34D399;
+            --warning: #FBBF24;
+            --danger: #FB7185;
+            --border: #F1D6FF;
+        }
+        [data-theme="dark"] {
+            --bg: #1E1B2E;
+            --card: #2D2440;
+            --text: #F3E8FF;
+            --muted: #B59CD6;
+            --border: #3D2E5A;
+            --primary: #C084FC;
+            --secondary: #F9A8D4;
+        }
+        body.gender-cowo {
+            --primary: #2563EB;
+            --secondary: #60A5FA;
+        }
+        [data-theme="dark"] body.gender-cowo {
+            --primary: #60A5FA;
+            --secondary: #93C5FD;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', system-ui, sans-serif;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 100px;
+            animation: fadeIn 0.5s ease-out;
+            overflow-x: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 10% 20%, rgba(168,85,247,0.08), rgba(244,114,182,0.05));
+            z-index: -1;
+        }
+        .star {
+            position: fixed;
+            top: -10px;
+            color: rgba(168,85,247,0.4);
+            font-size: 12px;
+            pointer-events: none;
+            animation: fall linear infinite;
+            z-index: -1;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+        .heart-float {
+            position: fixed;
+            bottom: -10px;
+            color: rgba(244,114,182,0.6);
+            font-size: 14px;
+            pointer-events: none;
+            animation: floatUp linear infinite;
+            z-index: -1;
+        }
+        @keyframes floatUp {
+            to { transform: translateY(-100vh) rotate(20deg); opacity: 0; }
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .saldo-box {
+            background: rgba(168,85,247,0.12);
+            color: var(--primary);
+            padding: 8px 15px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: 0.2s;
+            border: none;
+            font-size: inherit;
+        }
+        .saldo-box:hover { transform: scale(1.05); background: rgba(168,85,247,0.2); }
+        .btn-apk {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: inherit;
+        }
+        .btn-apk:hover { transform: translateY(-2px); }
+        .theme-toggle {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--text);
+            font-size: inherit;
+        }
+        .notice {
+            background: linear-gradient(135deg, #FEF08A, #FED7AA);
+            color: #78350F;
+            padding: 18px;
+            border-radius: 24px;
+            margin: 15px 0;
+            font-size: 15px;
+            border: 1px solid #FDE68A;
+        }
+        [data-theme="dark"] .notice {
+            background: linear-gradient(135deg, #3D2E5A, #4C3A70);
+            color: #F3E8FF;
+            border-color: #5B4B8A;
+        }
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px;
+            border-radius: 32px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+        .welcome-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(168,85,247,0.3); }
+        .welcome-card::after { content:'🌸'; position:absolute; right:-10px; top:50%; transform:translateY(-50%) rotate(15deg); font-size:120px; opacity:0.12; animation:spin 20s infinite; }
+        @keyframes spin { from { transform:translateY(-50%) rotate(0deg); } to { transform:translateY(-50%) rotate(360deg); } }
+        .welcome-title {
+            font-size: 28px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .level-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 11px;
+            backdrop-filter: blur(4px);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .level-badge.platinum { background: linear-gradient(135deg, #A855F7, #EC4899); }
+        .level-badge.gold { background: linear-gradient(135deg, #F59E0B, #F97316); }
+        .level-badge.silver { background: linear-gradient(135deg, #94A3B8, #64748B); }
+        .level-badge.bronze { background: linear-gradient(135deg, #B45309, #92400E); }
+        .gender-emoji {
+            font-size: 24px;
+            margin-left: 8px;
+            animation: heartBeat 1s infinite;
+            display: inline-block;
+        }
+        @keyframes heartBeat { 0%,100%{transform:scale(1);} 50%{transform:scale(1.1);} }
+        .welcome-sub {
+            font-size: 14px;
+            opacity: 0.9;
+            min-height: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .stat-item {
+            background: var(--card);
+            padding: 20px 10px;
+            border-radius: 28px;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+        .stat-item:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(168,85,247,0.12); }
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(168,85,247,0.1);
+            border-radius: 60px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: var(--primary);
+        }
+        .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+        .stat-value { font-size: 24px; font-weight: bold; }
+        .widget-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .widget-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 15px;
+            flex: 1;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: 0.2s;
+        }
+        .widget-card:hover { transform: translateY(-2px); }
+        .chart-container {
+            background: var(--card);
+            border-radius: 28px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        canvas { max-height: 200px; width: 100%; }
+        .section-title { font-size: 20px; font-weight: bold; margin-bottom: 15px; }
+        .news-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+        .news-card:hover { transform: translateY(-3px); }
+        .news-img {
+            width: 100%;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            background: #E2E8F0;
+            height: 120px;
+            object-fit: cover;
+        }
+        .news-date { font-size: 12px; color: var(--muted); margin-top: 8px; }
+        .generate-card, .form-card {
+            background: var(--card);
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .generate-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .generate-header h3 { font-size: 18px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .jumlah-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(168,85,247,0.08);
+            padding: 5px 15px;
+            border-radius: 60px;
+        }
+        .jumlah-input input {
+            width: 70px;
+            padding: 8px;
+            border-radius: 40px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            text-align: center;
+            color: var(--text);
+        }
+        .btn-generate {
+            background: linear-gradient(135deg, #10B981, #34D399);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 15px;
+            width: 100%;
+            font-size: inherit;
+        }
+        .btn-generate:hover { transform: translateY(-2px); }
+        .tutorial-box {
+            background: rgba(168,85,247,0.08);
+            padding: 12px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .email-list-container {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 10px;
+        }
+        .email-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .email-address {
+            font-family: monospace;
+            word-break: break-all;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .email-password { font-size: 11px; color: var(--muted); margin-top: 2px; }
+        .email-rule { font-size: 11px; color: var(--muted); margin-top: 4px; font-style: italic; }
+        .copy-single-btn {
+            background: rgba(168,85,247,0.1);
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .copy-single-btn:hover { background: rgba(168,85,247,0.2); }
+        .btn-group-generate {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .btn-copy-all, .btn-setor-all {
+            flex: 1;
+            padding: 12px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+            border: none;
+            font-size: inherit;
+        }
+        .btn-copy-all {
+            background: rgba(168,85,247,0.15);
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+        .btn-copy-all:hover { background: rgba(168,85,247,0.3); transform: translateY(-2px); }
+        .btn-setor-all {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        .btn-setor-all:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(168,85,247,0.3); }
+        .dropdown-container {
+            border: 2px solid var(--primary);
+            border-radius: 24px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        .dropdown-header {
+            background: var(--card);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .dropdown-header:hover { background: rgba(168,85,247,0.05); }
+        .header-left { display: flex; align-items: center; gap: 10px; }
+        .header-icon { font-size: 22px; color: var(--primary); }
+        .header-text { font-size: 16px; font-weight: 600; }
+        .badge-buka {
+            background: rgba(52,211,153,0.2);
+            color: #10B981;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: bold;
+            animation: blink 1.5s infinite;
+        }
+        @keyframes blink { 0%{opacity:1;} 50%{opacity:0.6;} 100%{opacity:1;} }
+        .dropdown-arrow { font-size: 18px; color: var(--muted); transition: transform 0.3s; }
+        .dropdown-arrow.open { transform: rotate(180deg); }
+        .dropdown-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+            background: var(--card);
+        }
+        .dropdown-content.show { max-height: 500px; }
+        .room-option {
+            padding: 15px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: background 0.2s ease;
+        }
+        .room-option:hover { background: rgba(168,85,247,0.05); }
+        .room-icon-lock {
+            width: 40px;
+            height: 40px;
+            background: rgba(244,114,182,0.1);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary);
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .room-info { flex: 1; }
+        .room-name { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+        .room-price { font-size: 14px; color: var(--success); font-weight: 600; margin-bottom: 4px; }
+        .badge-ditutup {
+            background: rgba(251,113,133,0.15);
+            color: var(--danger);
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .closed-date { font-size: 11px; color: var(--muted); margin-top: 4px; }
+        .price-box {
+            background: rgba(168,85,247,0.08);
+            padding: 15px;
+            border-radius: 24px;
+            margin-bottom: 15px;
+        }
+        .price-text { font-size: 16px; font-weight: bold; color: var(--primary); }
+        .countdown {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .rules-box {
+            background: rgba(168,85,247,0.05);
+            border-left: 5px solid var(--primary);
+            padding: 18px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+        .rules-box ul { list-style: none; padding-left: 0; }
+        .rules-box li { margin-bottom: 8px; }
+        .code-pass {
+            background: rgba(168,85,247,0.15);
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-family: monospace;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .flex-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn-copy {
+            background: rgba(168,85,247,0.1);
+            color: var(--primary);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-copy:hover { background: rgba(168,85,247,0.2); transform: translateY(-2px); }
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 40px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+        }
+        .textarea-input {
+            width: 100%;
+            min-height: 120px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 15px;
+            font-size: 15px;
+            resize: vertical;
+            margin-bottom: 15px;
+            font-family: monospace;
+            transition: all 0.3s ease;
+            background: var(--card);
+            color: var(--text);
+        }
+        .textarea-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(168,85,247,0.2);
+        }
+        .btn-kirim {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(168,85,247,0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-kirim:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(168,85,247,0.4);
+        }
+        .btn-kirim:active { transform: translateY(0); }
+        .btn-kirim::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        .btn-kirim:hover::after { left: 100%; }
+        .btn-kirim:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-kirim.wink::after {
+            content: '😉';
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: winkAnim 1s;
+        }
+        @keyframes winkAnim { 0%{opacity:0;} 50%{opacity:1;} 100%{opacity:0;} }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            transition: background 0.2s ease;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .history-item:hover {
+            background: rgba(168,85,247,0.04);
+            margin: 0 -15px;
+            padding-left: 15px;
+            padding-right: 15px;
+            border-radius: 20px;
+        }
+        .history-status-pending { color: var(--warning); font-weight: bold; }
+        .history-status-diterima { color: var(--success); font-weight: bold; }
+        .history-actions { display: flex; gap: 8px; }
+        .edit-btn, .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 6px 10px;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+        .edit-btn { color: var(--primary); }
+        .edit-btn:hover { background: rgba(168,85,247,0.1); }
+        .delete-btn { color: var(--danger); }
+        .delete-btn:hover { background: rgba(251,113,133,0.1); }
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 480px;
+            background: var(--card);
+            border-radius: 60px;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 8px 20px rgba(168,85,247,0.15);
+            border: 1px solid var(--border);
+            z-index: 99;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 12px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            padding: 5px 12px;
+            border-radius: 40px;
+        }
+        .nav-item:hover { transform: translateY(-2px); background: rgba(168,85,247,0.1); }
+        .nav-item.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+        .nav-item i { font-size: 20px; transition: transform 0.2s ease; }
+        .nav-item:hover i { transform: rotate(5deg) scale(1.1); }
+        .float-tg {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+            box-shadow: 0 5px 15px rgba(168,85,247,0.4);
+            z-index: 100;
+            text-decoration: none;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float { 0%{transform:translateY(0);} 50%{transform:translateY(-8px);} 100%{transform:translateY(0);} }
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #333;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 60px;
+            z-index: 200;
+            display: none;
+            font-size: 14px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .toast.show { display: block; animation: toastIn 0.5s ease-out forwards; }
+        @keyframes toastIn { to { transform: translateX(-50%) translateY(20px); opacity: 1; } }
+        .live-toast {
+            position: fixed;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1F2937;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 60px;
+            z-index: 200;
+            display: none;
+            font-size: 14px;
+            white-space: nowrap;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .live-toast.show { display: block; animation: toastIn 0.5s forwards; }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 32px;
+            overflow: hidden;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            border: 3px solid var(--danger);
+        }
+        .modal-overlay.show .modal-content { transform: scale(1); }
+        .modal-header {
+            background: var(--danger);
+            color: white;
+            padding: 15px 20px;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-header i { margin-right: 10px; }
+        .countdown-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .modal-body {
+            padding: 25px;
+            background: #FFFBEB;
+            border-left: 5px solid var(--warning);
+            margin: 15px;
+            border-radius: 20px;
+            max-height: 55vh;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+        .modal-body::-webkit-scrollbar { width: 6px; }
+        .modal-body::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .modal-body::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+        .modal-body h3 { color: var(--danger); font-size: 18px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .modal-body ul { list-style: none; padding: 0; line-height: 1.8; font-size: 15px; }
+        .modal-body li { margin-bottom: 12px; position: relative; padding-left: 20px; }
+        .modal-body li:before { content: "•"; position: absolute; left: 0; color: var(--danger); font-weight: bold; font-size: 20px; }
+        .text-red { color: var(--danger); font-weight: bold; font-size: 18px; }
+        .checkbox-area { padding: 0 25px 15px 25px; }
+        .checkbox-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: rgba(251,113,133,0.1);
+            border: 2px solid var(--danger);
+            border-radius: 24px;
+            padding: 15px;
+            cursor: pointer;
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--text);
+        }
+        .checkbox-label input { width: 22px; height: 22px; margin-top: 3px; accent-color: var(--danger); }
+        .modal-footer { padding: 15px 25px 25px 25px; }
+        .btn-lanjut {
+            width: 100%;
+            padding: 15px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            opacity: 0.5;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        .btn-lanjut.active { opacity: 1; pointer-events: auto; box-shadow: 0 5px 15px rgba(251,113,133,0.4); }
+        .btn-lanjut.active:hover { background: #FB7185; transform: translateY(-2px); }
+        .note-text { text-align: center; font-size: 12px; color: var(--muted); margin-top: 15px; }
+        .edit-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .edit-modal.show { visibility: visible; opacity: 1; }
+        .edit-modal-content {
+            background: var(--card);
+            width: 90%;
+            max-width: 400px;
+            border-radius: 32px;
+            padding: 20px;
+            color: var(--text);
+        }
+        .edit-modal-content textarea {
+            width: 100%;
+            min-height: 150px;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-family: monospace;
+        }
+        .page-section { display: none; }
+        .page-section.active-section { display: block; }
+        .apk-modal .modal-content { border: 3px solid var(--primary); }
+        .apk-modal .modal-header { background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .stats-container { display: flex; justify-content: space-around; margin: 20px 0; }
+        .stat-box { text-align: center; }
+        .stat-number { font-size: 24px; font-weight: bold; }
+        .stat-label { font-size: 12px; opacity: 0.8; }
+        .gender-option { display: flex; gap: 20px; margin-bottom: 20px; }
+        .gender-option label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 18px;
+            border-radius: 60px;
+            background: rgba(168,85,247,0.1);
+            transition: 0.2s;
+            color: var(--text);
+        }
+        .gender-option input { width: 18px; height: 18px; accent-color: var(--primary); }
+        .select-language {
+            width: 100%;
+            padding: 14px;
+            border-radius: 60px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            margin-bottom: 15px;
+            font-size: 16px;
+            cursor: pointer;
+            color: var(--text);
+        }
+        .btn-logout {
+            width: 100%;
+            padding: 14px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+        .btn-logout:hover { transform: translateY(-2px); }
+        .upgrade-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+        .backup-restore { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-small {
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 12px;
+            background: var(--muted);
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .withdraw-input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 60px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            margin-bottom: 15px;
+            font-size: 16px;
+            color: var(--text);
+        }
+        .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+        .tx-plus { color: var(--success); font-weight: bold; }
+        .tx-minus { color: var(--danger); font-weight: bold; }
+        .loading-spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff; border-bottom-color: transparent; border-radius: 50%; animation: spinLoad 0.8s linear infinite; vertical-align: middle; margin-right: 8px; }
+        @keyframes spinLoad { to { transform: rotate(360deg); } }
+        .copy-btn { background: rgba(168,85,247,0.1); border: none; color: var(--primary); padding: 4px 8px; border-radius: 20px; cursor: pointer; font-size: 11px; margin-left: 8px; }
+        .copy-btn:hover { background: rgba(168,85,247,0.2); }
+        .form-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .input-field { width: 100%; padding: 14px; border-radius: 60px; border: 1px solid var(--border); background: var(--card); color: var(--text); margin-bottom: 15px; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+<!-- MODAL INFO PENTING -->
+<div class="modal-overlay" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header"><span><i class="fas fa-triangle-exclamation"></i> INFORMASI PENTING - WAJIB DIBACA</span><span class="countdown-badge" id="countdownText">5 s</span></div>
+        <div class="modal-body"><h3><i class="fas fa-book"></i> Peraturan Membuat Gmail (Sangat Penting):</h3><ul><li>Anda harus membaca Peraturan untuk membuat Gmail yang tertera di room agar Gmail Anda tidak ditolak.</li><li>Proses pending standar adalah <span class="text-red">1-2 hari</span>. Selama pengecekan mohon bersabar dan jangan keluarkan akunnya.</li><li>Penyetoran: Pastikan penyetoran email menggunakan email yang valid dan tidak ada typo.</li><li>Pembayaran dilakukan setelah 1-2 hari / setelah email di-ACC oleh admin.</li><li>Password wajib menggunakan <strong>aass1122</strong>.</li><li>Email harus diawali "kartini" + nama random + 2-3 digit angka.</li><li>Contoh: kartiniica56@gmail.com atau kartinielix478@gmail.com.</li><li>Dilarang menggunakan email buatan bot/website karena akan terdeteksi dan ditolak.</li><li>Email yang sudah disetor tidak dapat ditarik sebelum dibayar.</li><li>Gunakan tahun lahir 1990-2000 pada profil Gmail.</li><li>Jangan menggunakan email dengan angka berurutan (contoh: ...61@gmail.com dan ...62@gmail.com).</li><li>Akun yang melanggar aturan akan dikenakan sanksi berupa pembekuan saldo.</li><li>Pastikan untuk menyimpan bukti pembuatan email sebagai arsip pribadi.</li></ul></div>
+        <div class="checkbox-area"><label class="checkbox-label"><input type="checkbox" id="agreeCheck"><span>Saya telah membaca dan memahami seluruh informasi penting di atas. Saya bertanggung jawab atas setoran yang saya lakukan.</span></label></div>
+        <div class="modal-footer"><button class="btn-lanjut" id="lanjutBtn"><i class="fas fa-circle-check"></i> Saya Paham, Lanjutkan</button></div>
+    </div>
+</div>
+
+<!-- MODAL APK -->
+<div class="modal-overlay apk-modal" id="apkModal">
+    <div class="modal-content">
+        <div class="modal-header"><span><i class="fas fa-download"></i> Aplikasi SetoranGmail</span><i class="fas fa-times" style="cursor:pointer" id="closeApkModal"></i></div>
+        <div class="modal-body" style="background:var(--card); color:var(--text);">
+            <p>Aplikasi mobile akan segera hadir! 😊</p>
+            <p>Saat ini gunakan website ini melalui browser. Fitur APK sedang dalam pengembangan.</p>
+            <p>Ikuti Telegram untuk info rilis: <a href="https://t.me/linkkamu" target="_blank">@SetoranGmail</a></p>
+        </div>
+        <div class="modal-footer"><button class="btn-lanjut active" id="closeApkBtn" style="background:var(--primary);">Tutup</button></div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="top-bar">
+        <div class="logo"><i class="fas fa-envelope"></i> SetoranGmail</div>
+        <div style="display:flex; gap:10px;">
+            <button class="saldo-box" id="saldoBox"><i class="fas fa-wallet"></i> Rp 0</button>
+            <button class="btn-apk" id="apkBtn">APK</button>
+            <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i> Mode</button>
+        </div>
+    </div>
+    <div class="notice">AKUN WA MINIM KEBAN GUYS😭! INI MINIM BUAT LINK UNTUK KE TELEGRAM AJA YAHHH😭. GAS LAH KE TELEGRAM ITU UDAJ ADA BUBLENYA DI POJOK KANAN BAWAH</div>
+    <div class="welcome-card">
+        <div class="welcome-title">👋 Hai, <span id="usernameDisplay"></span><span id="genderEmoji" class="gender-emoji">👧🏻</span><span id="levelBadge" class="level-badge"></span></div>
+        <div class="welcome-sub" id="typingText"></div>
+    </div>
+
+    <div id="setorSection" class="page-section active-section">
+        <div class="stats-grid">
+            <div class="stat-item"><div class="stat-icon pending"><i class="fas fa-hourglass-half"></i></div><div class="stat-label">PENDING</div><div class="stat-value" id="statPending">0</div></div>
+            <div class="stat-item"><div class="stat-icon diterima"><i class="fas fa-circle-check"></i></div><div class="stat-label">DITERIMA</div><div class="stat-value" id="statDiterima">0</div></div>
+            <div class="stat-item"><div class="stat-icon saldo"><i class="fas fa-wallet"></i></div><div class="stat-label">SALDO</div><div class="stat-value" id="statSaldo">Rp 0</div></div>
+        </div>
+        <div class="widget-row">
+            <div class="widget-card"><i class="fas fa-envelope"></i><br><span id="todayEmailCount">0</span><br><small>Email Hari Ini</small></div>
+            <div class="widget-card"><i class="fas fa-medal"></i><br><span id="medalIcon">🏅</span><br><small>Medali</small></div>
+        </div>
+        <div class="chart-container"><canvas id="monthlyChart" width="400" height="200"></canvas></div>
+        <h2 class="section-title">Berita Terbaru</h2>
+        <div class="news-card"><div class="news-img" style="background:#E9D5FF; display:flex; align-items:center; justify-content:center;">📢</div><h3>SETORAN 26 MARET PART 1</h3><p style="font-size:14px; color:var(--muted); margin-top:5px;">SETORAN 26 MARET PART 1 DI BAYAR TGL 26 INI YA, KARNA DI SETOR SEKALIAN SAMA YANG TGL 25 KEMARIN ❤️</p><div class="news-date">26/3/2026</div></div>
+
+        <div class="generate-card">
+            <div class="generate-header">
+                <h3><i class="fas fa-magic"></i> Generate Alamat Email</h3>
+                <div class="jumlah-input"><label>Jumlah Email (maks. 50):</label><input type="number" id="jumlahEmail" min="1" max="50" value="5"></div>
+            </div>
+            <div class="tutorial-box"><i class="fas fa-info-circle"></i> <strong>Tutorial singkat setor email:</strong><br>1. Tekan tombol Generate Email untuk mengambil email yang harus kamu buat.<br>2. Buat email tersebut di Gmail dengan mengikuti peraturan yang ada di bawah password.<br>3. Kalau email sudah berhasil dibuat, salin emailnya.<br>4. Tempel ke form setor di bagian bawah lalu kirim.</div>
+            <button class="btn-generate" id="generateEmailsBtn"><i class="fas fa-sync-alt"></i> Generate Email</button>
+            <div id="generatedEmailsContainer" style="margin-top:20px; display:none;">
+                <h4><i class="fas fa-list"></i> Daftar Email yang Dibuat:</h4>
+                <div class="email-list-container" id="emailListContainer"></div>
+                <div class="btn-group-generate"><button class="btn-copy-all" id="copyAllEmailsBtn"><i class="fas fa-copy"></i> Salin Semua</button><button class="btn-setor-all" id="setorAllEmailsBtn"><i class="fas fa-paper-plane"></i> Setor</button></div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <div class="form-title"><i class="fas fa-envelope-open-text"></i> Setor Email Baru</div>
+            <div style="font-weight:bold; margin-bottom:10px; display:flex; align-items:center; gap:8px;"><i class="fas fa-list"></i> Pilih Ruang (Room)</div>
+            <div class="dropdown-container"><div class="dropdown-header" id="dropdownHeader"><div class="header-left"><i class="fas fa-server header-icon"></i><span class="header-text" id="selectedRoomText">SETORAN 22 APRIL 2026</span></div><span class="badge-buka">BUKA</span><i class="fas fa-chevron-down dropdown-arrow" id="dropdownArrow"></i></div><div class="dropdown-content" id="dropdownContent"></div></div>
+            <div class="price-box"><div class="price-text"><i class="fas fa-server"></i> <span id="currentRoomName">SETORAN 22 APRIL 2026</span> — Rp <span id="currentRoomPrice">3.500</span> / email</div><div class="countdown"><i class="fas fa-clock"></i> Tutup dalam: <span id="countdown">--:--:--</span></div></div>
+            <div class="rules-box"><h3 style="display:flex; align-items:center; gap:8px; margin-bottom:10px;"><i class="fas fa-info-circle"></i> Syarat & Peraturan:</h3><ul><li>EMAIL AKAN DI PROSES TANGGAL 23 APRIL 2026</li><li><strong>TIDAK AKAN MENERIMA EMAIL BUATAN BOT / WEBSITE</strong> KARNA AKAN TERDETEKSI DAN DI TOLAK</li><li>Atau menggunakan titik di alamat email selain tulisan @gmail.com</li><li>Contoh email buatan bot/web: siti.nurlelah.gacor12@gmail.com, sitipemain.epep@gmail.com</li><br><li>• Nama awalan email harus menggunakan [kartini] + nama random+ angka</li><li>• Email tidak dapat di keluarkan sebelum di bayar</li><li>• Password: <span class="code-pass">aass1122</span> (semua email harus menggunakan sandi tersebut)</li><li>• Memiliki 2-3 angka pada email</li><li>• Tahun lahir wajib 1990 - 2000</li><br><li>contoh email: kartiniica56@gmail.com</li><li>kartinielix478@gmail.com</li><br><li>• Tidak menerima email yang berurutan</li><li>Contoh email yang akan di tolak:</li><li>kartinielix61@gmail.com</li><li>kartinifelix62@gmail.com</li></ul></div>
+            <div class="flex-row"><span><i class="fas fa-list"></i> Daftar Email (Otomatis Bersih)</span><button type="button" class="btn-copy" id="copyExampleBtn"><i class="fas fa-copy"></i> Salin Contoh</button></div>
+            <textarea class="textarea-input" id="emailList" placeholder="Tempel daftar email di sini...&#10;kartiniica56@gmail.com&#10;kartinielix478@gmail.com"></textarea>
+            <button class="btn-kirim" id="kirimBtn"><i class="fas fa-paper-plane"></i> <span id="btnText">Kirim Setoran</span></button>
+        </div>
+        <div class="form-card" id="riwayatCard"><h3 style="display:flex; align-items:center; gap:8px; margin-bottom:20px;"><i class="fas fa-history" style="color:var(--primary)"></i> Riwayat (10 Terakhir) <i class="fas fa-search" style="font-size:14px;"></i></h3><div class="flex-row"><input type="text" id="searchHistory" class="search-input" placeholder="Cari berdasarkan email atau tanggal..." autocomplete="off"></div><div id="riwayatList"><div style="text-align:center; color:var(--muted); padding:30px 0;"><i class="fas fa-inbox" style="font-size:50px; opacity:0.3; margin-bottom:10px;"></i><p>Belum ada riwayat setoran.</p></div></div></div>
+    </div>
+
+    <div id="saldoSection" class="page-section">
+        <div class="form-card" style="text-align:center">
+            <h2><i class="fas fa-wallet"></i> Total Saldo</h2>
+            <div style="font-size:48px; margin:20px 0; color:var(--primary)">Rp <span id="saldoDetail">0</span></div>
+            <button class="btn-kirim" id="tarikSaldoBtn" style="background:linear-gradient(135deg, #10B981, #34D399); margin-top:20px;"><i class="fas fa-hand-holding-usd"></i> Tarik Saldo</button>
+            <p style="margin-top:15px; font-size:12px; color:var(--muted)">Minimal penarikan Rp 50.000</p>
+        </div>
+        <div class="form-card">
+            <h3><i class="fas fa-hand-holding-usd"></i> Form Penarikan</h3>
+            <input type="number" id="withdrawAmount" class="withdraw-input" placeholder="Minimal Rp 50.000" min="50000" step="1000">
+            <button id="confirmWithdraw" class="btn-kirim" style="background:var(--primary);">Ajukan Penarikan</button>
+            <p style="font-size:12px; margin-top:10px; color:var(--muted);">* Diproses 1x24 jam ke rekening Anda. Minimal Rp 50.000.</p>
+        </div>
+        <div class="form-card">
+            <h3><i class="fas fa-history"></i> Riwayat Transaksi</h3>
+            <div id="historyList" style="max-height: 300px; overflow-y: auto;"><div style="text-align:center; padding:20px;">Memuat...</div></div>
+        </div>
+        <div class="backup-restore" style="justify-content:center;">
+            <button id="backupDataBtn" class="btn-small"><i class="fas fa-download"></i> Backup Data</button>
+            <input type="file" id="restoreFileInput" accept=".json" style="display:none">
+            <button id="restoreDataBtn" class="btn-small"><i class="fas fa-upload"></i> Restore Data</button>
+        </div>
+    </div>
+
+    <div id="riwayatSection" class="page-section">
+        <div class="form-card">
+            <h3><i class="fas fa-history"></i> Semua Riwayat Setoran</h3>
+            <div class="flex-row"><input type="text" id="searchHistoryFull" class="search-input" placeholder="Cari email atau tanggal..." autocomplete="off"></div>
+            <div id="riwayatFullList"></div>
+        </div>
+    </div>
+
+    <div id="profilSection" class="page-section">
+        <div class="form-card">
+            <div class="stats-container">
+                <div class="stat-box"><div class="stat-number" id="profilTotalSetor">0</div><div class="stat-label">Total Setor</div></div>
+                <div class="stat-box"><div class="stat-number" id="profilTotalDiterima">0</div><div class="stat-label">Diterima</div></div>
+                <div class="stat-box"><div class="stat-number" id="profilSaldo">Rp 0</div><div class="stat-label">Saldo</div></div>
+            </div>
+        </div>
+        <div class="form-card">
+            <div class="form-title"><i class="fas fa-user-edit"></i> Ubah Nama Panggilan</div>
+            <input type="text" id="usernameInput" class="input-field" placeholder="Nama baru" maxlength="20">
+            <button class="btn-kirim" id="saveUsernameBtn">Simpan Nama</button>
+        </div>
+        <div class="form-card">
+            <div class="form-title"><i class="fas fa-venus-mars"></i> Pilih Gender</div>
+            <div class="gender-option">
+                <label><input type="radio" name="gender" value="cewe"> 👧🏻 Perempuan</label>
+                <label><input type="radio" name="gender" value="cowo"> 👦🏻 Laki-laki</label>
+            </div>
+            <button class="btn-kirim" id="saveGenderBtn">Simpan Gender</button>
+        </div>
+        <div class="form-card">
+            <div class="form-title"><i class="fas fa-language"></i> Pilih Bahasa</div>
+            <select id="languageSelect" class="select-language">
+                <option value="id">🇮🇩 Indonesia</option>
+                <option value="en">🇬🇧 English</option>
+            </select>
+            <button class="btn-kirim" id="saveLanguageBtn">Simpan Bahasa</button>
+            <p style="font-size:12px; margin-top:10px; color:var(--muted);">* Bahasa akan mempengaruhi beberapa teks (dalam pengembangan).</p>
+        </div>
+        <div class="form-card">
+            <button class="btn-logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            <p style="font-size:12px; text-align:center; margin-top:10px;">Logout akan kembali ke halaman utama. Data tetap tersimpan.</p>
+        </div>
+        <div class="form-card">
+            <button class="btn-kirim" id="resetAkunBtn" style="background:var(--danger);">Reset Semua Data</button>
+            <p class="note-text">Reset akan menghapus semua riwayat, saldo, dan setelan. Tidak dapat dibatalkan.</p>
+        </div>
+    </div>
+</div>
+
+<a href="https://t.me/linkkamu" target="_blank" class="float-tg"><i class="fab fa-telegram"></i></a>
+<div class="bottom-nav">
+    <button class="nav-item active" id="navSetor"><i class="fas fa-envelope-open-text"></i><span>Setor</span></button>
+    <button class="nav-item" id="navSaldo"><i class="fas fa-wallet"></i><span>Saldo</span></button>
+    <button class="nav-item" id="navRiwayat"><i class="fas fa-clock-rotate-left"></i><span>Riwayat</span></button>
+    <button class="nav-item" id="navProfil"><i class="fas fa-user"></i><span>Profil</span></button>
+</div>
+<div id="toastMsg" class="toast"></div><div id="liveToast" class="live-toast"></div>
+<div id="editModal" class="edit-modal"><div class="edit-modal-content"><h3>Edit Setoran (Pending)</h3><textarea id="editEmailsText" rows="5"></textarea><div style="display:flex; gap:10px;"><button id="saveEditBtn" class="btn-kirim" style="background:var(--primary);">Simpan</button><button id="cancelEditBtn" class="btn-kirim" style="background:var(--muted);">Batal</button></div></div></div>
+
+<script>
+    // ============ GLOBAL VARIABLES ============
+    let currentUser = localStorage.getItem('logged_in_user');
+    if (!currentUser) { window.location.href = 'index.html'; }
+    
+    const text = "Mulai setor akun Gmail Anda hari ini...";
+    let iChar = 0;
+    let userData = loadUserData();
+    let selectedRoom = null;
+    let rooms = [];
+    let monthlyChart = null;
+    let editingIndex = null;
+    let currentGeneratedEmails = [];
+    let prevLevel = 0;
+    let searchKeyword = '';
+
+    // ============ UTILS ============
+    function showToast(msg, isErr = false) {
+        const toast = document.getElementById('toastMsg');
+        toast.textContent = msg;
+        toast.style.background = isErr ? 'var(--danger)' : 'var(--success)';
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+    }
+
+    function typeWriter() {
+        const typingEl = document.getElementById("typingText");
+        if (typingEl && iChar < text.length) {
+            typingEl.innerHTML += text.charAt(iChar);
+            iChar++;
+            setTimeout(typeWriter, 100);
+        }
+    }
+
+    // ============ THEME ============
+    const themeToggle = document.getElementById('themeToggle');
+    if(localStorage.getItem('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i> Mode';
+    }
+    themeToggle.onclick = () => {
+        if(document.documentElement.getAttribute('data-theme') === 'dark') {
+            document.documentElement.removeAttribute('data-theme');
+            localStorage.setItem('theme', 'light');
+            themeToggle.innerHTML = '<i class="fas fa-moon"></i> Mode';
+        } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('theme', 'dark');
+            themeToggle.innerHTML = '<i class="fas fa-sun"></i> Mode';
+        }
+    };
+
+    // ============ DATA ============
+    function loadUserData() {
+        const defaultData = { pending:0, diterima:0, saldo:0, history:[], withdrawHistory:[], gender:'cewe', username:currentUser, language:'id' };
+        let data = localStorage.getItem('userData_' + currentUser);
+        if (!data) { localStorage.setItem('userData_' + currentUser, JSON.stringify(defaultData)); return defaultData; }
+        let parsed = JSON.parse(data);
+        if (!parsed.withdrawHistory) parsed.withdrawHistory = [];
+        if (!parsed.gender) parsed.gender = 'cewe';
+        if (!parsed.username) parsed.username = currentUser;
+        if (!parsed.language) parsed.language = 'id';
+        return parsed;
+    }
+    function saveUserData() { localStorage.setItem('userData_' + currentUser, JSON.stringify(userData)); }
+
+    function loadRoomsFromAdmin() {
+        const adminRooms = localStorage.getItem('rooms_data');
+        const defaultRooms = [
+            { id:1, name:"SETORAN 22 APRIL 2026", price:3500, status:"open", deadline:"2026-04-22T23:59:59" },
+            { id:2, name:"SETORAN 16 APRIL 2026", price:3200, status:"closed", closedDate:"16 Apr 2026, 19.00 WIB" },
+            { id:3, name:"SETORAN GMAIL 17 APRIL 2026", price:3200, status:"closed", closedDate:"17 Apr 2026, 19.00 WIB" },
+            { id:4, name:"SETORAN 20 APRIL 2026", price:3200, status:"closed", closedDate:"20 Apr 2026, 17.00 WIB" },
+            { id:5, name:"SETORAN GMAIL 21 APRIL 2026", price:3200, status:"closed", closedDate:"21 Apr 2026, 17.00 WIB" }
+        ];
+        if (adminRooms) {
+            try {
+                const parsedRooms = JSON.parse(adminRooms);
+                if (parsedRooms && parsedRooms.length) rooms = parsedRooms;
+                else rooms = defaultRooms;
+            } catch(e) { rooms = defaultRooms; }
+        } else { rooms = defaultRooms; }
+        const openRoom = rooms.find(r => r.status === 'open');
+        selectedRoom = openRoom || rooms[0];
+        renderDropdown();
+        updateKirimButton();
+        updateCountdownDisplay();
+        document.getElementById('selectedRoomText').innerText = selectedRoom.name;
+        document.getElementById('currentRoomName').innerText = selectedRoom.name;
+        document.getElementById('currentRoomPrice').innerText = selectedRoom.price.toLocaleString();
+    }
+
+    function renderDropdown() {
+        const content = document.getElementById('dropdownContent');
+        if (!content) return;
+        content.innerHTML = '';
+        rooms.forEach(room => {
+            const div = document.createElement('div');
+            div.className = 'room-option';
+            div.innerHTML = `<div class="room-icon-lock"><i class="fas fa-${room.status === 'open' ? 'server' : 'lock'}"></i></div><div class="room-info"><div class="room-name">${room.name}</div><div class="room-price">Rp ${room.price.toLocaleString()} / email</div>${room.status === 'closed' ? `<span class="badge-ditutup"><i class="fas fa-lock"></i> DITUTUP</span><div class="closed-date">Ditutup: ${room.closedDate || 'Telah ditutup'}</div>` : ''}</div>`;
+            if(room.status === 'open') {
+                div.style.cursor = 'pointer';
+                div.onclick = () => {
+                    selectedRoom = room;
+                    document.getElementById('selectedRoomText').innerText = room.name;
+                    document.getElementById('currentRoomName').innerText = room.name;
+                    document.getElementById('currentRoomPrice').innerText = room.price.toLocaleString();
+                    toggleDropdown();
+                    updateKirimButton();
+                    updateCountdownDisplay();
+                };
+            }
+            content.appendChild(div);
+        });
+    }
+    function toggleDropdown() {
+        document.getElementById('dropdownContent').classList.toggle('show');
+        document.getElementById('dropdownArrow').classList.toggle('open');
+    }
+    function updateKirimButton() {
+        const btn = document.getElementById('kirimBtn');
+        btn.disabled = (selectedRoom && selectedRoom.status === 'closed');
+    }
+    function updateCountdownDisplay() {
+        if (!selectedRoom || !selectedRoom.deadline) {
+            document.getElementById('countdown').innerText = "TUTUP";
+            return;
+        }
+        const deadline = new Date(selectedRoom.deadline).getTime();
+        const diff = deadline - Date.now();
+        if (diff <= 0) {
+            document.getElementById('countdown').innerText = "TUTUP";
+            if (selectedRoom.status === 'open') {
+                selectedRoom.status = 'closed';
+                updateKirimButton();
+                renderDropdown();
+            }
+            return;
+        }
+        const hours = Math.floor(diff / 3600000), minutes = Math.floor((diff % 3600000) / 60000), seconds = Math.floor((diff % 60000) / 1000);
+        document.getElementById('countdown').innerHTML = `${hours.toString().padStart(2,'0')}:${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+    }
+
+    // ============ VALIDASI ============
+    function isValidEmail(email) {
+        let parts = email.split('@');
+        if (parts.length !== 2) return false;
+        if (parts[1] !== 'gmail.com') return false;
+        let local = parts[0];
+        if (!local.startsWith('kartini')) return false;
+        let angka = (local.match(/\d/g) || []).length;
+        if (angka < 2 || angka > 3) return false;
+        if (/\d{4}/.test(local)) return false;
+        return true;
+    }
+    function isSequential(emails) {
+        let nums = emails.map(e => { let m = e.match(/\d+$/); return m ? parseInt(m[0]) : null; }).filter(n => n !== null);
+        for (let i = 0; i < nums.length-1; i++) if (Math.abs(nums[i]-nums[i+1]) === 1) return true;
+        return false;
+    }
+    function isEmailAlreadyStored(email) {
+        return userData.history.some(h => h.emails.includes(email));
+    }
+
+    // ============ UPDATE UI ============
+    function updateMonthlyChart() {
+        let months = {};
+        userData.history.forEach(h => {
+            if (!h.date) return;
+            let date = new Date(h.date.split(',')[0].split('/').reverse().join('-'));
+            if (isNaN(date.getTime())) return;
+            let month = date.toLocaleString('default', { month:'short', year:'numeric' });
+            months[month] = (months[month] || 0) + h.emails.length;
+        });
+        if (monthlyChart) monthlyChart.destroy();
+        let ctx = document.getElementById('monthlyChart');
+        if (!ctx) return;
+        monthlyChart = new Chart(ctx.getContext('2d'), {
+            type:'bar',
+            data:{ labels:Object.keys(months), datasets:[{ label:'Jumlah Email', data:Object.values(months), backgroundColor:'rgba(168,85,247,0.6)', borderRadius:10 }] },
+            options:{ responsive:true, maintainAspectRatio:true }
+        });
+    }
+    function updateLevelBadge() {
+        let totalDiterima = userData.history.filter(h => h.status === 'Diterima').reduce((s,h) => s + h.emails.length, 0);
+        const badge = document.getElementById('levelBadge');
+        if(totalDiterima >= 1000) { badge.innerText = '💎 PLATINUM'; badge.className = 'level-badge platinum'; }
+        else if(totalDiterima >= 500) { badge.innerText = '🥇 GOLD'; badge.className = 'level-badge gold'; }
+        else if(totalDiterima >= 100) { badge.innerText = '🥈 SILVER'; badge.className = 'level-badge silver'; }
+        else if(totalDiterima >= 10) { badge.innerText = '🥉 BRONZE'; badge.className = 'level-badge bronze'; }
+        else { badge.innerText = '🌱 PEMULA'; badge.className = 'level-badge'; }
+        return totalDiterima;
+    }
+    function getTodayEmailCount() {
+        let today = new Date().toLocaleDateString('id-ID');
+        let count = userData.history.filter(h => h.date && h.date.split(',')[0] === today).reduce((s,h)=> s + h.emails.length, 0);
+        document.getElementById('todayEmailCount').innerText = count;
+    }
+    function updateMedal() {
+        let totalDiterima = userData.history.filter(h=>h.status==='Diterima').reduce((s,h)=>s+h.emails.length,0);
+        let medal = '🏅';
+        if (totalDiterima >= 1000) medal = '💎 PLATINUM';
+        else if (totalDiterima >= 500) medal = '🥇 GOLD';
+        else if (totalDiterima >= 100) medal = '🥈 SILVER';
+        else if (totalDiterima >= 10) medal = '🥉 BRONZE';
+        else medal = '🌱 PEMULA';
+        document.getElementById('medalIcon').innerHTML = medal;
+    }
+    function updateGenderEmoji() {
+        const emojiSpan = document.getElementById('genderEmoji');
+        if (userData.gender === 'cewe') emojiSpan.innerHTML = '👧🏻🌸';
+        else emojiSpan.innerHTML = '👦🏻💪';
+    }
+    function applyGenderColor() {
+        if (userData.gender === 'cowo') document.body.classList.add('gender-cowo');
+        else document.body.classList.remove('gender-cowo');
+    }
+    function checkLowBalance() {
+        if (userData.saldo < 50000 && userData.saldo > 0) {
+            showToast("⚠️ Saldo kamu tinggal Rp "+userData.saldo.toLocaleString()+", segera tarik ya! 😊", false);
+        }
+    }
+    function hasPendingWithdraw() {
+        return userData.withdrawHistory?.some(w => w.status === 'pending') || false;
+    }
+
+    function updateUI() {
+        document.getElementById('statPending').innerText = userData.pending;
+        document.getElementById('statDiterima').innerText = userData.diterima;
+        const oldSaldo = parseInt((document.getElementById('statSaldo').innerText || 'Rp 0').replace(/[^0-9]/g,'')) || 0;
+        document.getElementById('statSaldo').innerText = "Rp " + userData.saldo.toLocaleString();
+        document.getElementById('saldoBox').innerHTML = '<i class="fas fa-wallet"></i> Rp ' + userData.saldo.toLocaleString();
+        document.getElementById('saldoDetail').innerText = userData.saldo.toLocaleString();
+        document.getElementById('usernameDisplay').innerText = userData.username || currentUser;
+        updateLevelBadge();
+        updateMedal();
+        getTodayEmailCount();
+        updateMonthlyChart();
+        updateGenderEmoji();
+        checkLowBalance();
+        renderRiwayat();
+        renderFullRiwayat();
+        updateTransactionHistory();
+        updateProfilStats();
+        let totalDiterima = userData.history.filter(h => h.status === 'Diterima').reduce((s,h) => s + h.emails.length, 0);
+        let currentLevel = totalDiterima>=1000?4: totalDiterima>=500?3: totalDiterima>=100?2: totalDiterima>=10?1:0;
+        if (currentLevel > prevLevel) { manyHearts(); showToast("🎉 Selamat! Level kamu naik! 🎉", false); }
+        prevLevel = currentLevel;
+    }
+
+    function updateTransactionHistory() {
+        let allTx = [];
+        userData.history.forEach(item => {
+            if (item.status === 'Diterima') {
+                allTx.push({ type:'plus', amount:item.nilai, desc:`Setoran ${item.emails?.length || 0} email - ${item.room || ''}`, date:item.date });
+            }
+        });
+        if (userData.withdrawHistory) {
+            userData.withdrawHistory.forEach(w => {
+                allTx.push({ type:'minus', amount:w.amount, desc:w.status === 'pending' ? '⏳ Penarikan (Pending)' : '✅ Penarikan Selesai', date:w.date });
+            });
+        }
+        allTx.sort((a,b) => new Date(b.date) - new Date(a.date));
+        const container = document.getElementById('historyList');
+        if (!container) return;
+        if (allTx.length === 0) { container.innerHTML = '<div style="text-align:center; padding:20px;">Belum ada transaksi</div>'; return; }
+        let html = '';
+        allTx.forEach(tx => {
+            const sign = tx.type === 'plus' ? '+' : '-';
+            const colorClass = tx.type === 'plus' ? 'tx-plus' : 'tx-minus';
+            html += `<div class="tx-item"><div><span class="${colorClass}">${sign} Rp ${tx.amount.toLocaleString()}</span><br><small>${tx.desc}</small></div><div style="font-size:12px;">${tx.date}</div></div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function updateProfilStats() {
+        let totalSetor = userData.history.reduce((s,h) => s + (h.emails?.length || 0), 0);
+        let totalDiterima = userData.history.filter(h => h.status === 'Diterima').reduce((s,h) => s + (h.emails?.length || 0), 0);
+        document.getElementById('profilTotalSetor').innerText = totalSetor;
+        document.getElementById('profilTotalDiterima').innerText = totalDiterima;
+        document.getElementById('profilSaldo').innerText = "Rp " + userData.saldo.toLocaleString();
+    }
+
+    // ============ RIWAYAT ============
+    function renderRiwayat() {
+        let filtered = userData.history.filter(h => {
+            if(!searchKeyword) return true;
+            let low = searchKeyword.toLowerCase();
+            return (h.date || '').toLowerCase().includes(low) || (h.emails || []).some(e=>e.includes(low));
+        });
+        const container = document.getElementById('riwayatList');
+        if(!container) return;
+        if(filtered.length === 0) {
+            container.innerHTML = '<div style="text-align:center; color:var(--muted); padding:30px 0;"><i class="fas fa-inbox" style="font-size:50px; opacity:0.3; margin-bottom:10px;"></i><p>Tidak ada riwayat.</p></div>';
+            return;
+        }
+        let html = '';
+        for(let i=0; i < Math.min(10, filtered.length); i++) {
+            const h = filtered[i];
+            const originalIdx = userData.history.findIndex(item => item === h);
+            const statusClass = h.status === 'Pending' ? 'history-status-pending' : 'history-status-diterima';
+            html += `<div class="history-item" data-original-idx="${originalIdx}"><div><span>${h.date}</span><br><small>${h.emails?.length || 0} email</small></div><div><span class="${statusClass}">${h.status}</span><br><span>Rp ${(h.nilai || 0).toLocaleString()}</span></div><div class="history-actions">`;
+            if(h.status === 'Pending') {
+                html += `<button class="edit-btn" data-original-idx="${originalIdx}"><i class="fas fa-edit"></i></button><button class="delete-btn" data-original-idx="${originalIdx}"><i class="fas fa-trash"></i></button>`;
+            }
+            html += `</div></div>`;
+        }
+        container.innerHTML = html;
+        document.querySelectorAll('.edit-btn').forEach(btn => { btn.onclick = (e) => { e.stopPropagation(); openEditModal(parseInt(btn.dataset.originalIdx)); }; });
+        document.querySelectorAll('.delete-btn').forEach(btn => { btn.onclick = (e) => { e.stopPropagation(); deleteHistoryItem(parseInt(btn.dataset.originalIdx)); }; });
+    }
+    function renderFullRiwayat() {
+        let search = document.getElementById('searchHistoryFull')?.value?.toLowerCase() || '';
+        let filtered = userData.history.filter(h => search === '' || (h.date || '').toLowerCase().includes(search) || (h.emails || []).some(e=>e.includes(search)));
+        const container = document.getElementById('riwayatFullList');
+        if(!container) return;
+        if(filtered.length === 0) { container.innerHTML = '<div style="text-align:center; padding:20px;">Tidak ada riwayat</div>'; return; }
+        let html = '';
+        filtered.forEach((h) => {
+            const statusClass = h.status === 'Pending' ? 'history-status-pending' : 'history-status-diterima';
+            const emailsJson = JSON.stringify(h.emails || []);
+            html += `<div class="history-item"><div><span>${h.date}</span><br><small>${(h.emails?.length || 0)} email</small></div><div><span class="${statusClass}">${h.status}</span><br><span>Rp ${(h.nilai || 0).toLocaleString()}</span><button class="copy-btn" data-emails='${emailsJson.replace(/'/g, "&#39;")}'><i class="fas fa-copy"></i> Salin Email</button></div></div>`;
+        });
+        container.innerHTML = html;
+        document.querySelectorAll('#riwayatFullList .copy-btn').forEach(btn => {
+            btn.onclick = () => {
+                let emails = JSON.parse(btn.dataset.emails);
+                navigator.clipboard.writeText(emails.join('\n')).then(() => showToast('📋 Email disalin!'));
+            };
+        });
+    }
+
+    function openEditModal(idx) {
+        const item = userData.history[idx];
+        if(!item || item.status !== 'Pending') return;
+        editingIndex = idx;
+        document.getElementById('editEmailsText').value = (item.emails || []).join('\n');
+        document.getElementById('editModal').classList.add('show');
+    }
+    function closeEditModal() { document.getElementById('editModal').classList.remove('show'); editingIndex=null; }
+    function saveEdit() {
+        if(editingIndex===null) return;
+        let newEmails = document.getElementById('editEmailsText').value.split(/\r?\n/).filter(l=>l.trim()).map(e=>e.trim().toLowerCase());
+        if(newEmails.length===0) { showToast('Email tidak boleh kosong!', true); return; }
+        const valid = newEmails.every(email => isValidEmail(email));
+        if(!valid) { showToast('Ada email yang tidak memenuhi syarat!', true); return; }
+        if(isSequential(newEmails)) { showToast('Email tidak boleh berurutan!', true); return; }
+        const oldItem = userData.history[editingIndex];
+        const oldCount = oldItem.emails.length;
+        const newCount = newEmails.length;
+        const pricePer = oldItem.pricePerEmail || selectedRoom?.price || 3500;
+        const newNilai = newEmails.length * pricePer;
+        userData.history[editingIndex] = { ...oldItem, emails: newEmails, nilai: newNilai };
+        userData.pending = userData.pending - oldCount + newCount;
+        saveUserData();
+        updateUI();
+        closeEditModal();
+        showToast('Setoran berhasil diupdate!');
+    }
+    function deleteHistoryItem(idx) {
+        const item = userData.history[idx];
+        if(item.status !== 'Pending') return;
+        if(confirm('Hapus setoran ini? Saldo tidak terpengaruh.')) {
+            userData.history.splice(idx,1);
+            userData.pending -= item.emails.length;
+            saveUserData();
+            updateUI();
+            showToast('Setoran dihapus.');
+        }
+    }
+
+    // ============ GENERATE EMAIL ============
+    const namaUnik = ["junaidi","wilson","emant","suchiya","axel","wibisono","darma","vaneri","watanabe","benjamin","cartier","valentino","santoso","pratama","wijaya","gunawan","kusuma","cahyo","hendra","putra","nugroho","setiawan","firmansyah","mahendra","purnama","saputra","aditya","bagus","candra","dwi","eka","fajar","gilang","herman"];
+    function generateRandomEmail() {
+        const nama = namaUnik[Math.floor(Math.random() * namaUnik.length)];
+        const digitCount = Math.random() < 0.5 ? 2 : 3;
+        let angka = '';
+        for (let i = 0; i < digitCount; i++) angka += Math.floor(Math.random() * 10);
+        return `kartini${nama}${angka}@gmail.com`;
+    }
+    function generateEmails(count) {
+        let emails = [];
+        for (let i = 0; i < count; i++) {
+            let email = generateRandomEmail();
+            while (emails.find(e => e.email === email)) email = generateRandomEmail();
+            emails.push({ email, password: 'aass1122' });
+        }
+        return emails;
+    }
+    function displayGeneratedEmails(emails) {
+        const container = document.getElementById('generatedEmailsContainer');
+        const listContainer = document.getElementById('emailListContainer');
+        if (!emails.length) { container.style.display = 'none'; return; }
+        container.style.display = 'block';
+        let html = '';
+        emails.forEach(item => {
+            html += `<div class="email-item"><div><span class="email-address">${item.email}</span><div class="email-password">Sandi: ${item.password}</div><div class="email-rule">Peraturan: pilih penggunaan pribadi saya, tahun lahir bebas, pastikan total angka 2-3 digit.</div></div><div><button class="copy-single-btn" data-email="${item.email}"><i class="fas fa-copy"></i> Salin</button></div></div>`;
+        });
+        listContainer.innerHTML = html;
+        currentGeneratedEmails = emails;
+        // Attach event listeners
+        document.querySelectorAll('.copy-single-btn').forEach(btn => {
+            btn.onclick = function() {
+                const email = this.getAttribute('data-email');
+                navigator.clipboard.writeText(email).then(() => showToast('📋 Email disalin!'));
+            };
+        });
+    }
+
+    // ============ EVENT LISTENERS ============
+    document.getElementById('generateEmailsBtn').onclick = () => {
+        let jumlah = parseInt(document.getElementById('jumlahEmail').value);
+        if (isNaN(jumlah) || jumlah < 1) jumlah = 1;
+        if (jumlah > 50) jumlah = 50;
+        const emails = generateEmails(jumlah);
+        displayGeneratedEmails(emails);
+        showToast(`✅ ${jumlah} email berhasil di-generate!`, false);
+    };
+    document.getElementById('setorAllEmailsBtn').onclick = () => {
+        if (!currentGeneratedEmails.length) { showToast('Tidak ada email untuk disetor', true); return; }
+        const emailList = currentGeneratedEmails.map(e => e.email).join('\n');
+        document.getElementById('emailList').value = emailList;
+        showToast('✅ Semua email dari daftar generate telah ditambahkan ke form setor!', false);
+    };
+    document.getElementById('copyAllEmailsBtn').onclick = () => {
+        if (!currentGeneratedEmails.length) { showToast('Tidak ada email untuk disalin', true); return; }
+        const all = currentGeneratedEmails.map(e => e.email).join('\n');
+        navigator.clipboard.writeText(all).then(() => showToast('📋 Semua email disalin!'));
+    };
+
+    document.getElementById('kirimBtn').onclick = () => {
+        if (!selectedRoom || selectedRoom.status === 'closed') { showToast('Room sudah ditutup!', true); return; }
+        const raw = document.getElementById('emailList').value;
+        const lines = raw.split(/\r?\n/).filter(l => l.trim());
+        if (!lines.length) { showToast('Masukkan daftar email!', true); return; }
+        const btn = document.getElementById('kirimBtn'), btnText = document.getElementById('btnText');
+        const original = btnText.innerHTML;
+        btn.disabled = true;
+        btnText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+        setTimeout(() => {
+            const valid = [], invalid = [];
+            for(let email of lines) {
+                email = email.trim().toLowerCase();
+                if (!isValidEmail(email)) invalid.push(email);
+                else if (valid.includes(email)) { showToast(`Duplikat dalam daftar: ${email}`, true); btn.disabled=false; btnText.innerHTML=original; return; }
+                else if (isEmailAlreadyStored(email)) { showToast(`Email ${email} sudah pernah disetor!`, true); btn.disabled=false; btnText.innerHTML=original; return; }
+                else valid.push(email);
+            }
+            if (invalid.length) { showToast(`${invalid.length} email tidak memenuhi syarat`, true); btn.disabled=false; btnText.innerHTML=original; return; }
+            if (!valid.length) { showToast('Tidak ada email valid!', true); btn.disabled=false; btnText.innerHTML=original; return; }
+            if (isSequential(valid)) { showToast('Email tidak boleh berurutan!', true); btn.disabled=false; btnText.innerHTML=original; return; }
+            const total = valid.length * selectedRoom.price;
+            userData.history.unshift({ date: new Date().toLocaleString('id-ID'), emails: valid, nilai: total, status: 'Pending', room: selectedRoom.name, pricePerEmail: selectedRoom.price });
+            userData.pending += valid.length;
+            saveUserData();
+            // Trigger storage event for other tabs
+            window.dispatchEvent(new StorageEvent('storage', { key: 'userData_' + currentUser }));
+            // Update admin rooms_data if needed
+            const adminRooms = JSON.parse(localStorage.getItem('rooms_data') || '[]');
+            localStorage.setItem('rooms_data', JSON.stringify(adminRooms));
+            updateUI();
+            showToast(`${valid.length} email berhasil disetor!`, false);
+            winkButton();
+            document.getElementById('emailList').value = '';
+            btn.disabled=false;
+            btnText.innerHTML=original;
+        }, 1500);
+    };
+    function winkButton() { let btn = document.getElementById('kirimBtn'); btn.classList.add('wink'); setTimeout(() => btn.classList.remove('wink'), 1000); }
+
+    document.getElementById('copyExampleBtn').onclick = () => {
+        document.getElementById('emailList').value = "kartiniica56@gmail.com\nkartinielix478@gmail.com\nkartinidina99@gmail.com";
+        showToast('Contoh email disalin!', false);
+    };
+    document.getElementById('dropdownHeader').onclick = toggleDropdown;
+    document.getElementById('searchHistory').addEventListener('input', (e) => { searchKeyword = e.target.value; renderRiwayat(); });
+    document.getElementById('searchHistoryFull')?.addEventListener('input', () => renderFullRiwayat());
+    document.getElementById('saveEditBtn').onclick = saveEdit;
+    document.getElementById('cancelEditBtn').onclick = closeEditModal;
+
+    // ============ NAVIGASI ============
+    function showSection(sectionId) {
+        document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active-section'));
+        document.getElementById(sectionId).classList.add('active-section');
+        document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+        if (sectionId === 'setorSection') document.getElementById('navSetor').classList.add('active');
+        else if (sectionId === 'saldoSection') document.getElementById('navSaldo').classList.add('active');
+        else if (sectionId === 'riwayatSection') document.getElementById('navRiwayat').classList.add('active');
+        else if (sectionId === 'profilSection') document.getElementById('navProfil').classList.add('active');
+        if (sectionId === 'riwayatSection') renderFullRiwayat();
+        if (sectionId === 'profilSection') {
+            document.getElementById('usernameInput').value = userData.username || currentUser;
+            const genderRadio = document.querySelector(`input[name="gender"][value="${userData.gender}"]`);
+            if (genderRadio) genderRadio.checked = true;
+            document.getElementById('languageSelect').value = userData.language || 'id';
+            updateProfilStats();
+        }
+        if (sectionId === 'saldoSection') updateTransactionHistory();
+    }
+    document.getElementById('navSetor').onclick = () => showSection('setorSection');
+    document.getElementById('navSaldo').onclick = () => showSection('saldoSection');
+    document.getElementById('navRiwayat').onclick = () => showSection('riwayatSection');
+    document.getElementById('navProfil').onclick = () => showSection('profilSection');
+    document.getElementById('saldoBox').onclick = () => showSection('saldoSection');
+
+    // ============ SALDO & PENARIKAN ============
+    document.getElementById('confirmWithdraw').onclick = () => {
+        if (currentUser.startsWith('guest_')) { showToast('Mode Tamu tidak bisa tarik saldo', true); return; }
+        if (hasPendingWithdraw()) { showToast('Masih ada pengajuan penarikan yang belum diproses!', true); return; }
+        let amount = parseInt(document.getElementById('withdrawAmount').value);
+        if (isNaN(amount) || amount < 50000) { showToast('Minimal penarikan Rp 50.000', true); return; }
+        if (amount > userData.saldo) { showToast('Saldo tidak mencukupi!', true); return; }
+        if (confirm(`Tarik saldo Rp ${amount.toLocaleString()}?`)) {
+            const btn = document.getElementById('confirmWithdraw');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<div class="loading-spinner"></div> Memproses...'; btn.disabled = true;
+            setTimeout(() => {
+                userData.saldo -= amount;
+                if (!userData.withdrawHistory) userData.withdrawHistory = [];
+                userData.withdrawHistory.push({ amount: amount, date: new Date().toLocaleString('id-ID'), status: 'pending' });
+                saveUserData();
+                window.dispatchEvent(new StorageEvent('storage', { key: 'userData_' + currentUser }));
+                updateUI();
+                showToast(`Pengajuan penarikan Rp ${amount.toLocaleString()} berhasil.`, false);
+                document.getElementById('withdrawAmount').value = '';
+                btn.innerHTML = original; btn.disabled = false;
+            }, 1000);
+        }
+    };
+    document.getElementById('tarikSaldoBtn').onclick = () => {
+        showSection('saldoSection');
+        setTimeout(() => document.getElementById('withdrawAmount').focus(), 300);
+    };
+
+    // ============ BACKUP RESTORE ============
+    document.getElementById('backupDataBtn').onclick = () => {
+        let dataStr = JSON.stringify(userData, null, 2);
+        let blob = new Blob([dataStr], {type:'application/json'});
+        let url = URL.createObjectURL(blob);
+        let a = document.createElement('a');
+        a.href = url;
+        a.download = `backup_${currentUser}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Data diunduh', false);
+    };
+    document.getElementById('restoreDataBtn').onclick = () => document.getElementById('restoreFileInput').click();
+    document.getElementById('restoreFileInput').onchange = (e) => {
+        let file = e.target.files[0];
+        if(!file) return;
+        let reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                let restored = JSON.parse(ev.target.result);
+                if(restored.history && typeof restored.saldo === 'number') {
+                    userData = restored;
+                    saveUserData();
+                    updateUI();
+                    showToast('Restore berhasil', false);
+                } else throw new Error();
+            } catch(err) { showToast('File tidak valid', true); }
+        };
+        reader.readAsText(file);
+    };
+
+    // ============ PROFIL ============
+    document.getElementById('saveUsernameBtn').onclick = () => {
+        let newName = document.getElementById('usernameInput').value.trim();
+        if (!newName) { showToast('Nama tidak boleh kosong', true); return; }
+        userData.username = newName;
+        saveUserData();
+        updateUI();
+        showToast('Nama berhasil diubah!', false);
+        showSection('setorSection');
+    };
+    document.getElementById('saveGenderBtn').onclick = () => {
+        let selected = document.querySelector('input[name="gender"]:checked');
+        if (selected) {
+            userData.gender = selected.value;
+            saveUserData();
+            updateUI();
+            applyGenderColor();
+            showToast('Gender berhasil disimpan!', false);
+        } else { showToast('Pilih gender terlebih dahulu', true); }
+    };
+    document.getElementById('saveLanguageBtn').onclick = () => {
+        let lang = document.getElementById('languageSelect').value;
+        userData.language = lang;
+        saveUserData();
+        showToast('Bahasa disimpan! (terima kasih)', false);
+    };
+    document.getElementById('logoutBtn').onclick = () => {
+        if (confirm('Logout? Data tetap tersimpan.')) {
+            localStorage.removeItem('logged_in_user');
+            window.location.href = 'index.html';
+        }
+    };
+    document.getElementById('resetAkunBtn').onclick = () => {
+        if (confirm('Yakin ingin mereset SEMUA data? Tindakan ini tidak dapat dibatalkan.')) {
+            localStorage.removeItem('userData_' + currentUser);
+            userData = loadUserData();
+            updateUI();
+            showToast('Semua data telah direset.', false);
+            showSection('setorSection');
+        }
+    };
+
+    // ============ MODAL APK ============
+    const apkModal = document.getElementById('apkModal');
+    document.getElementById('apkBtn').onclick = () => apkModal.classList.add('show');
+    document.getElementById('closeApkModal').onclick = () => apkModal.classList.remove('show');
+    document.getElementById('closeApkBtn').onclick = () => apkModal.classList.remove('show');
+
+    // ============ MODAL INFO ============
+    let timeLeft = 5;
+    const infoModal = document.getElementById('infoModal');
+    const agreeCheck = document.getElementById('agreeCheck');
+    const lanjutBtn = document.getElementById('lanjutBtn');
+    const alreadyRead = localStorage.getItem(`infoRead_${currentUser}`);
+    if (!alreadyRead) {
+        infoModal.classList.add('show');
+        const timer = setInterval(() => {
+            if (timeLeft > 0) { timeLeft--; document.getElementById('countdownText').innerText = timeLeft + ' s'; }
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                document.getElementById('countdownText').innerText = 'SELESAI';
+                if (agreeCheck.checked) lanjutBtn.classList.add('active');
+            }
+        }, 1000);
+        agreeCheck.onchange = () => {
+            if (timeLeft <= 0 && agreeCheck.checked) lanjutBtn.classList.add('active');
+            else lanjutBtn.classList.remove('active');
+        };
+        lanjutBtn.onclick = () => {
+            if (lanjutBtn.classList.contains('active')) {
+                infoModal.classList.remove('show');
+                localStorage.setItem(`infoRead_${currentUser}`, 'true');
+                typeWriter();
+            }
+        };
+    } else { typeWriter(); }
+
+    // ============ STARS & HEARTS ============
+    function createStar() {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.innerHTML = '✦';
+        star.style.left = Math.random() * window.innerWidth + 'px';
+        star.style.animationDuration = Math.random() * 3 + 2 + 's';
+        document.body.appendChild(star);
+        setTimeout(() => star.remove(), 5000);
+    }
+    function createHeart() {
+        const heart = document.createElement('div');
+        heart.className = 'heart-float';
+        heart.innerHTML = '❤️';
+        heart.style.left = Math.random() * window.innerWidth + 'px';
+        heart.style.animationDuration = Math.random() * 4 + 3 + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 7000);
+    }
+    function manyHearts() { for(let i=0;i<20;i++) setTimeout(()=>createHeart(), i*80); }
+    setInterval(createStar, 1000);
+    setInterval(createHeart, 2000);
+
+    // ============ LIVE TOAST ============
+    const fakeMessages = ["🔔 user123 baru saja menyetor 25 email!", "💰 Admin membayar user456 Rp 87.500", "✨ Selamat! user789 naik level GOLD", "📢 Room baru akan dibuka jam 8 malam!", "⏰ Setoran 22 April ditutup 2 jam lagi", "🎉 Total setoran hari ini mencapai 1.234 email"];
+    function showLiveToast() {
+        const msg = fakeMessages[Math.floor(Math.random()*fakeMessages.length)];
+        const toast = document.getElementById('liveToast');
+        toast.innerText = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+    setInterval(showLiveToast, 18000);
+
+    // ============ STORAGE LISTENER ============
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'userData_' + currentUser) {
+            userData = loadUserData();
+            updateUI();
+        }
+        if (e.key === 'rooms_data' || e.key === 'admin_rooms') {
+            loadRoomsFromAdmin();
+            showToast('🔄 Room telah diupdate oleh Admin!', false);
+        }
+    });
+
+    // ============ BEFORE UNLOAD ============
+    window.addEventListener('beforeunload', (e) => {
+        const ta = document.getElementById('emailList');
+        if(ta && ta.value.trim() !== '') {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    // ============ INIT ============
+    function init() {
+        loadRoomsFromAdmin();
+        updateCountdownDisplay();
+        applyGenderColor();
+        updateUI();
+        const initialEmails = generateEmails(5);
+        displayGeneratedEmails(initialEmails);
+        setInterval(updateCountdownDisplay, 1000);
+    }
+    init();
+</script>
+</body>
+</html>
